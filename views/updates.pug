@@ -1,0 +1,23 @@
+doctype html
+html(lang='en')
+  head
+    meta(charset='utf-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1')
+    title= title
+    link(rel='stylesheet' href='/css/style.css')
+  body
+    main.form-page
+      a(href='/') Return to the homepage
+      p.eyebrow HubSpot Foundations Practicum
+      h1 Add a Plant
+      p All three fields are required. Saving creates a new record in HubSpot.
+      if error
+        p.notice(role='alert')= error
+      form(action='/update-cobj' method='post')
+        label(for='name') Name
+        input#name(type='text' name='name' required maxlength='100' value=values.name autocomplete='off')
+        label(for='species') Species
+        input#species(type='text' name='species' required maxlength='150' value=values.species autocomplete='off')
+        label(for='care_notes') Care Notes
+        textarea#care_notes(name='care_notes' required maxlength='1000' rows='5')= values.care_notes
+        button(type='submit') Create Plant

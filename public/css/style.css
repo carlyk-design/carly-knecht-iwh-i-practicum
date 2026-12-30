@@ -1,58 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
-
-body, * {
-    font-family: 'Roboto', sans-serif;
-    margin: 0;
-    padding: 0;
-}
-
-h1 {
-    margin: 1rem;
-}
-
-.cards {
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-    flex-wrap: wrap;
-}
-
-.card {
-    flex-basis: 31%;
-    margin: 1rem 0.4rem;
-    padding: 1rem 0.4rem 2.5rem 0.4rem;
-    border: solid 1px lightgrey;
-    border-radius: 15px;
-    box-shadow: 3px 2px 6px lightgrey;
-}
-
-.card__email {
-    font-size: 1rem;
-}
-
-.form-wrapper {
-    font-size: 18px;
-    max-width: 768px;
-    margin: 2rem auto;
-    padding: 2rem;
-    border: solid 1px lightgrey;
-    border-radius: 15px;
-    box-shadow: 3px 2px 6px lightgrey;
-}
-
-label, input {
-    margin-top: 5px;
-    display: block;
-    font-size: inherit;
-}
-
-input[type="text"] {
-    padding: .25rem;
-}
-
-input[type="submit"] {
-    background-color: lightgrey;
-    border: none;
-    padding: .375rem 1rem;
-    margin-top: 10px;
-}
+:root { font-family: system-ui, sans-serif; color: #193b2c; background: #f3f7f1; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 16px; }
+main { max-width: 1000px; margin: auto; background: white; padding: clamp(20px, 4vw, 48px); border-radius: 16px; }
+h1 { font-size: clamp(28px, 4vw, 40px); margin: 12px 0; }
+p { line-height: 1.6; }
+.eyebrow { text-transform: uppercase; font-size: 12px; letter-spacing: .12em; color: #55745f; margin-top: 24px; }
+a { color: #245d3f; }
+.button, button { display: inline-block; background: #245d3f; color: white; border: 0; border-radius: 6px; padding: 12px 20px; font: inherit; text-decoration: none; cursor: pointer; }
+.button:hover, button:hover { background: #193b2c; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+caption { text-align: left; margin-bottom: 12px; font-weight: 600; }
+th, td { padding: 16px; text-align: left; border-bottom: 1px solid #dce6db; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #edf4e9; }
+tbody tr:nth-child(even) { background: #fafcf8; }
+.form-page { max-width: 650px; }
+form { display: grid; gap: 12px; }
+label { font-weight: 600; margin-top: 12px; }
+input, textarea { width: 100%; border: 1px solid #8da18b; border-radius: 6px; padding: 12px; font: inherit; }
+textarea { resize: vertical; }
+:focus-visible { outline: 3px solid #be841f; outline-offset: 3px; }
+button { justify-self: start; margin-top: 12px; }
+.notice { padding: 16px; background: #fff2d8; border-left: 4px solid #a86b0a; }

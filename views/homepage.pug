@@ -1,0 +1,35 @@
+doctype html
+html(lang='en')
+  head
+    meta(charset='utf-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1')
+    title= title
+    link(rel='stylesheet' href='/css/style.css')
+  body
+    main
+      header
+        p.eyebrow HubSpot Foundations Practicum
+        h1 Carly's Plant Collection
+        p Plants stored in the HubSpot developer test account.
+        a.button(href='/update-cobj') Add to this table
+      if error
+        p.notice(role='alert')= error
+      else
+        p #{plants.length} plant records
+        .table-wrap
+          table
+            caption Plant names, species, and care notes
+            thead
+              tr
+                th(scope='col') Name
+                th(scope='col') Species
+                th(scope='col') Care Notes
+            tbody
+              each plant in plants
+                tr
+                  td= plant.properties.name || '-'
+                  td= plant.properties.species || '-'
+                  td= plant.properties.care_notes || '-'
+              else
+                tr
+                  td(colspan='3') No plants yet. Use the form to add your first plant.

@@ -1,71 +1,76 @@
+require('dotenv').config();
+const path = require('node:path');
 const express = require('express');
 const axios = require('axios');
-const app = express();
+const TITLE = 'Update Custom Object Form | Integrating With HubSpot I Practicum';
+const FIELDS = ['name', 'species', 'care_notes'];
 
-app.set('view engine', 'pug');
-app.use(express.static(__dirname + '/public'));
-app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+function createApp({ client, token = process.env.PRIVATE_APP_ACCESS_TOKEN,
+  objectType = process.env.HUBSPOT_OBJECT_TYPE || '2-75795187' } = {}) {
+  const app = express();
+  const hubspot = client || axios.create({
+    baseURL: 'https://api.hubapi.com', timeout: 15000,
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+  });
+  const endpoint = `/crm/v3/objects/${encodeURIComponent(objectType)}`;
+  app.set('view engine', 'pug');
+  app.set('views', path.join(__dirname, 'views'));
+  app.use(express.static(path.join(__dirname, 'public')));
+  app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+  const form = (res, status, values = {}, error = null) =>
+    res.status(status).render('updates', { title: TITLE, values, error });
+  const ready = () => Boolean(client || token);
 
-// * Please DO NOT INCLUDE the private app access token in your repo. Don't do this practicum in your normal account.
-const PRIVATE_APP_ACCESS = '';
-
-// TODO: ROUTE 1 - Create a new app.get route for the homepage to call your custom object data. Pass this data along to the front-end and create a new pug template in the views folder.
-
-// * Code for Route 1 goes here
-
-// TODO: ROUTE 2 - Create a new app.get route for the form to create or update new custom object data. Send this data along in the next route.
-
-// * Code for Route 2 goes here
-
-// TODO: ROUTE 3 - Create a new app.post route for the custom objects form to create or update your custom object data. Once executed, redirect the user to the homepage.
-
-// * Code for Route 3 goes here
-
-/** 
-* * This is sample code to give you a reference for how you should structure your calls. 
-
-* * App.get sample
-app.get('/contacts', async (req, res) => {
-    const contacts = 'https://api.hubspot.com/crm/v3/objects/contacts';
-    const headers = {
-        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
-        'Content-Type': 'application/json'
+  app.get('/', async (req, res) => {
+    const page = { title: 'Plants | Integrating With HubSpot I Practicum', plants: [], error: null };
+    if (!ready()) {
+      page.error = 'Configure PRIVATE_APP_ACCESS_TOKEN in your local .env file and restart the app.';
+      return res.status(503).render('homepage', page);
     }
     try {
-        const resp = await axios.get(contacts, { headers });
-        const data = resp.data.results;
-        res.render('contacts', { title: 'Contacts | HubSpot APIs', data });      
+      let after;
+      do {
+        const { data } = await hubspot.get(endpoint, {
+          params: { properties: FIELDS.join(','), limit: 100, ...(after ? { after } : {}) }
+        });
+        page.plants.push(...data.results);
+        after = data.paging?.next?.after;
+      } while (after);
+      return res.render('homepage', page);
     } catch (error) {
-        console.error(error);
+      // Axios errors can include Authorization headers. Log only the status.
+      console.error('Unable to read Plants. HTTP status:', error.response?.status || 'network error');
+      page.error = 'Unable to load plants. Check your token, object ID, scopes, and connection.';
+      return res.status(502).render('homepage', page);
     }
-});
+  });
 
-* * App.post sample
-app.post('/update', async (req, res) => {
-    const update = {
-        properties: {
-            "favorite_book": req.body.newVal
-        }
+  app.get('/update-cobj', (req, res) => form(res, 200));
+
+  app.post('/update-cobj', async (req, res) => {
+    const values = {};
+    for (const field of FIELDS) {
+      values[field] = typeof req.body?.[field] === 'string' ? req.body[field].trim() : '';
     }
-
-    const email = req.query.email;
-    const updateContact = `https://api.hubapi.com/crm/v3/objects/contacts/${email}?idProperty=email`;
-    const headers = {
-        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
-        'Content-Type': 'application/json'
-    };
-
-    try { 
-        await axios.patch(updateContact, update, { headers } );
-        res.redirect('back');
-    } catch(err) {
-        console.error(err);
+    if (FIELDS.some(field => !values[field])) {
+      return form(res, 400, values, 'Please complete Name, Species, and Care Notes.');
     }
-
-});
-*/
-
-
-// * Localhost
-app.listen(3000, () => console.log('Listening on http://localhost:3000'));
+    if (values.name.length > 100 || values.species.length > 150 || values.care_notes.length > 1000) {
+      return form(res, 400, values, 'One or more fields exceed the allowed length.');
+    }
+    if (!ready()) return form(res, 503, values, 'Configure your private app token before saving.');
+    try {
+      await hubspot.post(endpoint, { properties: values });
+      return res.redirect(303, '/');
+    } catch (error) {
+      console.error('Unable to create Plant. HTTP status:', error.response?.status || 'network error');
+      return form(res, 502, values, 'HubSpot did not confirm the save. Check the Plants list before retrying to avoid duplicates.');
+    }
+  });
+  return app;
+}
+if (require.main === module) {
+  const port = Number(process.env.PORT || 3000);
+  createApp().listen(port, '127.0.0.1', () => console.log(`Listening on http://localhost:${port}`));
+}
+module.exports = { createApp };
